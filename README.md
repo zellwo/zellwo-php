@@ -20,6 +20,17 @@
   <a href="https://github.com/zellwo/zellwo-php/releases">Changelog</a>
 </p>
 
+## What is Zellwo?
+
+**TL;DR:** Zellwo runs support, sales and marketing for online shops in one place, on one customer profile.
+
+- **Support:** an AI agent answers on chat, email and SMS from your catalogue, orders and help articles, and hands over to your team when it should.
+- **Marketing:** segments, campaigns and newsletters to the right contacts, with ad audiences kept in sync.
+- **CRM and analytics:** every conversation, order and visit lands on one contact, with traffic, conversions and revenue on top.
+- **Connected:** shop apps, this SDK for your own backend, and MCP for assistants such as Claude and ChatGPT.
+
+[See Zellwo](https://www.zellwo.com/)
+
 ## Installation
 
 The Composer package is [**zellwo/sdk**](https://packagist.org/packages/zellwo/sdk) on Packagist. It requires PHP 8.2 or newer and cURL. From your Composer project run
