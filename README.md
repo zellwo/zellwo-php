@@ -59,16 +59,16 @@ $client->events->log(new IngestEvent(
 
 All 18 Basic API operations are available in v0.1.0. Use the [JavaScript widget](https://www.zellwo.com/docs/js/) for browser chat and tracking.
 
-| What you can do | Methods |
-| --- | --- |
-| Find, create, update or delete a contact. | `contacts->get`<br>`contacts->upsert`<br>`contacts->delete` |
-| Add a contact to a list or remove them. | `contacts->addToList`<br>`contacts->removeFromList` |
-| Look up a company or sync its details. | `companies->get`<br>`companies->upsert` |
-| Read, sync or remove catalogue items. | `products->get`<br>`products->upsert`<br>`products->delete` |
-| List conversations, read a thread or record a new conversation. | `conversations->list`<br>`conversations->get`<br>`conversations->record` |
-| Reply to a thread or change its status. | `conversations->reply`<br>`conversations->setStatus` |
-| Send an email or SMS. | `messages->send` |
-| Log one event or a batch of up to 100. | `events->log`<br>`events->logBatch` |
+| Basic API methods |
+| --- |
+| **Find, create, update or delete a contact.**<br>`contacts->get` `contacts->upsert` `contacts->delete` |
+| **Add a contact to a list or remove them.**<br>`contacts->addToList` `contacts->removeFromList` |
+| **Look up a company or sync its details.**<br>`companies->get` `companies->upsert` |
+| **Read, sync or remove catalogue items.**<br>`products->get` `products->upsert` `products->delete` |
+| **List conversations, read a thread or record a new conversation.**<br>`conversations->list` `conversations->get` `conversations->record` |
+| **Reply to a thread or change its status.**<br>`conversations->reply` `conversations->setStatus` |
+| **Send an email or SMS.**<br>`messages->send` |
+| **Log one event or a batch of up to 100.**<br>`events->log` `events->logBatch` |
 
 ## Working with the client
 
