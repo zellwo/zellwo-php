@@ -1,4 +1,26 @@
-# Zellwo Basic API for PHP
+<p align="center">
+  <a href="https://www.zellwo.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/zellwo-dark.svg">
+      <img src=".github/zellwo.svg" width="133" alt="Zellwo">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">PHP SDK</h1>
+
+<p align="center">Sync contacts, log events and manage conversations with the Zellwo Basic API.</p>
+<p align="center">
+  <a href="https://github.com/zellwo/zellwo-php/releases/tag/v0.1.0">v0.1.0</a> · PHP 8.2+ · <a href="LICENSE">MIT</a>
+</p>
+<p align="center">
+  <a href="https://www.zellwo.com/docs/sdk/">SDK guide</a> ·
+  <a href="https://www.zellwo.com/docs/api/">API reference</a> ·
+  <a href="examples/">Examples</a> ·
+  <a href="https://github.com/zellwo/zellwo-php/releases">Changelog</a>
+</p>
+
+## Installation
 
 The Composer package is **zellwo/sdk**. It requires PHP 8.2 or newer and cURL. From your Composer project run
 
@@ -7,35 +29,50 @@ composer config repositories.zellwo vcs https://github.com/zellwo/zellwo-php
 composer require zellwo/sdk:0.1.0
 ```
 
-After loading Composer’s autoloader, create a client and sync a contact.
+## Quickstart
 
-    use Zellwo\Client;
-    use Zellwo\Generated\ContactIn;
-    use Zellwo\Generated\IngestEvent;
+Replace `acme` with your workspace and set `ZELLWO_TOKEN` on the server. This example writes a contact and logs a pageview. Events require active widget keys and can trigger automations.
 
-    $client = new Client('acme', getenv('ZELLWO_TOKEN'));
-    $contact = $client->contacts->upsert(new ContactIn(
-        external_id: 'account-42',
-        email: 'alex@example.com',
-        email_verified: false,
-    ));
-    $client->events->log(new IngestEvent(
-        'pageview',
-        external_id: 'account-42',
-        timestamp: (int) (microtime(true) * 1000),
-        extra: ['plan' => 'pro'],
-    ));
+```php
+<?php
+use Zellwo\Client;
+use Zellwo\Generated\ContactIn;
+use Zellwo\Generated\IngestEvent;
+
+require 'vendor/autoload.php';
+
+$client = new Client('acme', getenv('ZELLWO_TOKEN'));
+$contact = $client->contacts->upsert(new ContactIn(
+    external_id: 'account-42',
+    email: 'alex@example.com',
+    email_verified: false,
+));
+$client->events->log(new IngestEvent(
+    'pageview',
+    external_id: 'account-42',
+    timestamp: (int) (microtime(true) * 1000),
+    extra: ['plan' => 'pro'],
+));
+```
+
+## Features
+
+All 18 Basic API operations are available in v0.1.0. Use the [JavaScript widget](https://www.zellwo.com/docs/js/) for browser chat and tracking.
+
+| What you can do | Methods |
+| --- | --- |
+| Find, create, update or delete a contact. | `contacts->get`<br>`contacts->upsert`<br>`contacts->delete` |
+| Add a contact to a list or remove them. | `contacts->addToList`<br>`contacts->removeFromList` |
+| Look up a company or sync its details. | `companies->get`<br>`companies->upsert` |
+| Read, sync or remove catalogue items. | `products->get`<br>`products->upsert`<br>`products->delete` |
+| List conversations, read a thread or record a new conversation. | `conversations->list`<br>`conversations->get`<br>`conversations->record` |
+| Reply to a thread or change its status. | `conversations->reply`<br>`conversations->setStatus` |
+| Send an email or SMS. | `messages->send` |
+| Log one event or a batch of up to 100. | `events->log`<br>`events->logBatch` |
+
+## Working with the client
 
 Use a workspace slug or an HTTPS origin. Store the integration token on the server and create a new client after token rotation. Pass **email_verified: false** and **phone_verified: false** for unproven identifiers. Event ingestion requires active widget keys and returns after enqueueing. Batch calls accept 1–100 events as one request.
-
-| Resource | Methods |
-| --- | --- |
-| contacts | upsert, get, delete, addToList, removeFromList |
-| companies | upsert, get |
-| products | upsert, get, delete |
-| messages | send |
-| conversations | record, list, get, reply, setStatus |
-| events | log, logBatch |
 
 Request constructors use wire field names. Omit optional arguments to leave those fields out. Explicit null clears nullable product fields where the API supports clearing. Use strings for exact decimal amounts and ISO strings for date fields. Map fields accept associative arrays or stdClass. Responses expose typed wire-name properties and preserve additional server fields when serialized to JSON. For paginated reads, use **limit** and **offset**, advance by the number of items received and stop on an empty page.
 
@@ -49,4 +86,6 @@ The full source checkout includes examples and tests. The mocked example covers 
     php examples/integration.php
     php tests/contract.php
 
-See the [Basic API reference](https://www.zellwo.com/docs/api/) for authentication and field definitions. This SDK is available under the [MIT license](LICENSE).
+## License
+
+[MIT](LICENSE) © Zellwo.
