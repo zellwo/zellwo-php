@@ -1,0 +1,9 @@
+{
+  "name": "zellwo/sdk",
+  "description": "Native PHP client for the Zellwo Basic API",
+  "type": "library",
+  "license": "MIT",
+  "require": {"php": ">=8.2", "ext-curl": "*", "ext-json": "*"},
+  "autoload": {"psr-4": {"Zellwo\\": "src/"}},
+  "autoload-dev": {"psr-4": {"Zellwo\\Tests\\": "tests/"}}
+}
