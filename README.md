@@ -22,11 +22,10 @@
 
 ## Installation
 
-The Composer package is **zellwo/sdk**. It requires PHP 8.2 or newer and cURL. From your Composer project run
+The Composer package is [**zellwo/sdk**](https://packagist.org/packages/zellwo/sdk) on Packagist. It requires PHP 8.2 or newer and cURL. From your Composer project run
 
 ```sh
-composer config repositories.zellwo vcs https://github.com/zellwo/zellwo-php
-composer require zellwo/sdk:0.1.0
+composer require zellwo/sdk
 ```
 
 ## Quickstart
