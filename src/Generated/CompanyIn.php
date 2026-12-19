@@ -18,9 +18,13 @@ final readonly class CompanyIn implements \JsonSerializable
         public array|null|Omitted $tags = Omitted::Field,
         public string|Omitted $vat_code = Omitted::Field,
         public string|Omitted $website = Omitted::Field,
+        public array|\stdClass|null|Omitted $properties = Omitted::Field,
     ) {
         if ($this->tags !== Omitted::Field && !((is_array($this->tags) && array_is_list($this->tags) && count(array_filter($this->tags, static fn (mixed $item): bool => !(is_string($item)))) === 0) || (is_null($this->tags)))) {
             throw new \InvalidArgumentException('Invalid tags.');
+        }
+        if ($this->properties !== Omitted::Field && !((($this->properties instanceof \stdClass || $this->properties === [] || (is_array($this->properties) && !array_is_list($this->properties)))) || (is_null($this->properties)))) {
+            throw new \InvalidArgumentException('Invalid properties.');
         }
     }
 
@@ -38,7 +42,11 @@ final readonly class CompanyIn implements \JsonSerializable
             'tags' => $this->tags,
             'vat_code' => $this->vat_code,
             'website' => $this->website,
+            'properties' => $this->properties,
         ], static fn (mixed $value): bool => $value !== Omitted::Field);
+        if (isset($fields['properties'])) {
+            $fields['properties'] = (object) $fields['properties'];
+        }
         return (object) $fields;
     }
 }

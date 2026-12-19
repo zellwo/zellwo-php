@@ -10,6 +10,7 @@ final readonly class MessageSentOut implements \JsonSerializable
     public string $conversation_id;
     public bool $created;
     public string $message_id;
+    public int|null $number;
     public string|null $reason;
     public bool $sent;
 
@@ -31,6 +32,7 @@ final readonly class MessageSentOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing message_id.');
         }
         $this->message_id = $wire->message_id;
+        $this->number = ($wire->number ?? null);
         if (!property_exists($wire, 'reason')) {
             throw new \UnexpectedValueException('Missing reason.');
         }

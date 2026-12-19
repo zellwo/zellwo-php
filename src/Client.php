@@ -3,6 +3,10 @@ declare(strict_types=1);
 namespace Zellwo;
 
 use Zellwo\Generated\ContactsResource;
+use Zellwo\Generated\AudiencesResource;
+use Zellwo\Generated\ArticlesResource;
+use Zellwo\Generated\TasksResource;
+use Zellwo\Generated\CampaignsResource;
 use Zellwo\Generated\CompaniesResource;
 use Zellwo\Generated\ProductsResource;
 use Zellwo\Generated\MessagesResource;
@@ -12,6 +16,10 @@ use Zellwo\Generated\EventsResource;
 final class Client
 {
     public readonly ContactsResource $contacts;
+    public readonly AudiencesResource $audiences;
+    public readonly ArticlesResource $articles;
+    public readonly TasksResource $tasks;
+    public readonly CampaignsResource $campaigns;
     public readonly CompaniesResource $companies;
     public readonly ProductsResource $products;
     public readonly MessagesResource $messages;
@@ -40,11 +48,15 @@ final class Client
         $this->headers = [
             'Authorization' => 'Bearer ' . $token,
             'Accept' => 'application/json',
-            'User-Agent' => 'zellwo-php/0.1.0',
+            'User-Agent' => 'zellwo-php/0.2.0',
         ];
         $this->transport = $transport === null ? CurlTransport::send(...) : $transport(...);
         $this->sleep = $sleep === null ? usleep(...) : $sleep(...);
         $this->contacts = new ContactsResource($this);
+        $this->audiences = new AudiencesResource($this);
+        $this->articles = new ArticlesResource($this);
+        $this->tasks = new TasksResource($this);
+        $this->campaigns = new CampaignsResource($this);
         $this->companies = new CompaniesResource($this);
         $this->products = new ProductsResource($this);
         $this->messages = new MessagesResource($this);

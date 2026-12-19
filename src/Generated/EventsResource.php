@@ -10,6 +10,11 @@ final readonly class EventsResource
 {
     public function __construct(private Client $client) {}
 
+    public function list(string|null $external_id = null, string|null $email = null, string|null $phone = null, string|null $event_type = null, string|null $since = null, string|null $until = null, int|null $limit = null, int|null $offset = null): PagedEventOut
+    {
+        return $this->client->request('GET', '/api/v1/events', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'event_type' => $event_type, 'since' => $since, 'until' => $until, 'limit' => $limit, 'offset' => $offset], null, [200], PagedEventOut::fromWire(...));
+    }
+
     public function log(IngestEvent $body): void
     {
         $this->client->request('POST', '/api/v1/events', [], $body, [204]);

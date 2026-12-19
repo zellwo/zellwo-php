@@ -9,6 +9,7 @@ final readonly class ContactOut implements \JsonSerializable
     public bool $blocked;
     public ContactCompanyOut|null $company;
     public int $conversation_count;
+    public array|null $conversations;
     public string $created_at;
     public string|null $crm_stage;
     public string|null $crm_status;
@@ -24,10 +25,12 @@ final readonly class ContactOut implements \JsonSerializable
     public string|null $last_name;
     public bool $marketing_opt_out;
     public string|null $marketing_opt_out_at;
+    public array|null $orders;
     public string|null $phone;
     public bool $phone_verified;
     public string $profile;
     public \stdClass $properties;
+    public array|null $timeline;
 
     private function __construct(private \stdClass $wire)
     {
@@ -43,6 +46,7 @@ final readonly class ContactOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing conversation_count.');
         }
         $this->conversation_count = $wire->conversation_count;
+        $this->conversations = ($wire->conversations ?? null) === null ? null : array_map(ConversationOut::fromWire(...), ($wire->conversations ?? null));
         if (!property_exists($wire, 'created_at')) {
             throw new \UnexpectedValueException('Missing created_at.');
         }
@@ -103,6 +107,7 @@ final readonly class ContactOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing marketing_opt_out_at.');
         }
         $this->marketing_opt_out_at = $wire->marketing_opt_out_at;
+        $this->orders = ($wire->orders ?? null) === null ? null : array_map(EventOut::fromWire(...), ($wire->orders ?? null));
         if (!property_exists($wire, 'phone')) {
             throw new \UnexpectedValueException('Missing phone.');
         }
@@ -119,6 +124,7 @@ final readonly class ContactOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing properties.');
         }
         $this->properties = $wire->properties;
+        $this->timeline = ($wire->timeline ?? null) === null ? null : array_map(ProfileTimelineOut::fromWire(...), ($wire->timeline ?? null));
     }
 
     /** @internal */

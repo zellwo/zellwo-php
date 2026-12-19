@@ -15,9 +15,14 @@ final readonly class ContactsResource
         $this->client->request('DELETE', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [204]);
     }
 
-    public function get(string|null $external_id = null, string|null $email = null, string|null $phone = null): ContactOut
+    public function get(string|null $external_id = null, string|null $email = null, string|null $phone = null, string|null $include = null): ContactOut
     {
-        return $this->client->request('GET', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [200], ContactOut::fromWire(...));
+        return $this->client->request('GET', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'include' => $include], null, [200], ContactOut::fromWire(...));
+    }
+
+    public function search(string|null $q = null, string|null $company = null, string|null $list = null, int|null $limit = null, int|null $offset = null): PagedContactSearchOut
+    {
+        return $this->client->request('GET', '/api/v1/contacts', ['q' => $q, 'company' => $company, 'list' => $list, 'limit' => $limit, 'offset' => $offset], null, [200], PagedContactSearchOut::fromWire(...));
     }
 
     public function upsert(ContactIn $body): ContactOut

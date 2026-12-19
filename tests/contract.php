@@ -9,6 +9,8 @@ use Zellwo\Generated\ContactIn;
 use Zellwo\Generated\CompanyIn;
 use Zellwo\Generated\MessageIn;
 use Zellwo\Generated\ContactRef;
+use Zellwo\Generated\RecordConversationIn;
+use Zellwo\Generated\RecordedMessageIn;
 use Zellwo\ResponseException;
 use Zellwo\TimeoutException;
 
@@ -63,7 +65,7 @@ function model(mixed $value, array $schema, array $components): mixed
     if (($schema['type'] ?? null) === 'array') {
         return array_map(static fn ($item) => model($item, $schema['items'], $components), $value);
     }
-    foreach ($schema['anyOf'] ?? [] as $alternative) {
+    foreach ($schema['anyOf'] ?? $schema['oneOf'] ?? [] as $alternative) {
         if (isset($alternative['$ref'])) {
             return model($value, $alternative, $components);
         }
@@ -90,7 +92,7 @@ function replay(object $case, array $operations, array $schemas, string $name): 
         $response = $case->responses[$attempt++];
         return [$response->status, isset($response->body) ? json_encode($response->body, JSON_THROW_ON_ERROR) : '', (array) ($response->headers ?? [])];
     };
-    [$resource, $method] = explode('.', $operations[$case->operationId]);
+    [$resource, $method] = explode('.', $operations[$case->binding ?? $case->operationId]);
     $method = lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $method))));
     $arguments = (array) $case->pathParams + (array) $case->request->query;
     foreach ($schemas['parameters'][$case->operationId] as $parameter) {
@@ -130,12 +132,31 @@ $files = glob("$contract/cases/*.json");
 foreach ($files as $file) {
     $case = json_decode(file_get_contents($file), false, 512, JSON_THROW_ON_ERROR);
     replay($case, $operations, $schemas, basename($file));
-    $coverage[$case->operationId] = true;
+    $coverage[$case->binding ?? $case->operationId] = true;
 }
 check(!array_diff_key($operations, $coverage), 'Every operation has a fixture.');
 
 check(sameWire(new ContactIn(properties: null), (object) ['properties' => null]), 'Explicit null map');
 check(sameWire(new CompanyIn(name: 'Example', external_id: 'test', tags: null), (object) ['name' => 'Example', 'external_id' => 'test', 'tags' => null]), 'Explicit null list');
+
+$contact = new ContactRef(external_id: 'shop-42');
+$signup = new ContactIn('acme', '', 'alex@example.com', false, 'shop-42', 'Alex', '', false, null, false, ['plan' => 'pro']);
+check($signup->external_id === 'shop-42' && $signup->properties['plan'] === 'pro', 'ContactIn positional order');
+$company = new CompanyIn('Acme', 'acme', '', '', '', '', '', '', ['retail'], '', 'acme.example');
+check($company->tags === ['retail'] && $company->website === 'acme.example', 'CompanyIn positional order');
+$message = new MessageIn($contact, 'Hello', [], 'email', 2, 'order-93', 'sent-93', 'new', 'Update');
+check($message->department_id === 2 && $message->idempotency_key === 'sent-93' && $message->subject === 'Update', 'MessageIn positional order');
+$record = new RecordConversationIn($contact, null, null, 'order-93', 'form-93', 'open', new RecordedMessageIn('Hello'), 'Open', 'Size');
+check($record->external_reference === 'order-93' && $record->message->body === 'Hello' && $record->subject === 'Size', 'RecordConversationIn positional order');
+$legacy = new Client('acme', 'token', transport: static function (string $method, string $url) use ($contract): array {
+    parse_str(parse_url($url, PHP_URL_QUERY), $query);
+    check($query === ['status' => 'Open', 'limit' => '20', 'offset' => '0'], 'Conversation list positional order');
+    $page = json_decode(file_get_contents("$contract/cases/list_conversations.json"), false, 512, JSON_THROW_ON_ERROR)->responses[0]->body;
+    unset($page->items[0]->assignee, $page->items[0]->priority);
+    return [200, json_encode($page, JSON_THROW_ON_ERROR), []];
+});
+$thread = $legacy->conversations->list(null, null, null, 'Open', 20, 0)->items[0];
+check($thread->priority === null && $thread->assignee === null, 'Legacy conversation optional fields');
 
 $attempts = 0;
 $delays = [];

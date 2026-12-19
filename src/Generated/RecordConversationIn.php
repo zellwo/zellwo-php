@@ -16,6 +16,9 @@ final readonly class RecordConversationIn implements \JsonSerializable
         public RecordedMessageIn|null|Omitted $message = Omitted::Field,
         public string|null|Omitted $status = Omitted::Field,
         public string|Omitted $subject = Omitted::Field,
+        public string|null|Omitted $assignee = Omitted::Field,
+        public string|null|Omitted $internal_note = Omitted::Field,
+        public int|null|Omitted $priority = Omitted::Field,
     ) {
         if ($this->match !== Omitted::Field && !(in_array($this->match, ['open', 'new'], true))) {
             throw new \InvalidArgumentException('Invalid match.');
@@ -37,6 +40,9 @@ final readonly class RecordConversationIn implements \JsonSerializable
             'message' => $this->message,
             'status' => $this->status,
             'subject' => $this->subject,
+            'assignee' => $this->assignee,
+            'internal_note' => $this->internal_note,
+            'priority' => $this->priority,
         ], static fn (mixed $value): bool => $value !== Omitted::Field);
         return (object) $fields;
     }

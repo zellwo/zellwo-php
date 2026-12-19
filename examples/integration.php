@@ -6,8 +6,8 @@ use Zellwo\Client;
 use Zellwo\Generated\CompanyIn;
 use Zellwo\Generated\ContactIn;
 use Zellwo\Generated\ContactRef;
-use Zellwo\Generated\ConversationReplyIn;
 use Zellwo\Generated\IngestEvent;
+use Zellwo\Generated\ArticleIn;
 use Zellwo\Generated\MessageIn;
 use Zellwo\Generated\ProductUpsertIn;
 use Zellwo\Generated\RecordConversationIn;
@@ -18,12 +18,15 @@ require $argv[1] ?? dirname(__DIR__) . '/vendor/autoload.php';
 $fixtures = dirname(__DIR__) . '/contract/cases';
 $sequence = [
     'upsert_contact', 'log_event', 'log_event', 'upsert_company', 'upsert_product', 'send_message',
-    'record_conversation', 'reply_to_conversation', 'list_conversations',
+    'record_conversation', 'send_message.note', 'upsert_article', 'list_conversations',
     'delete_product.feed', 'send_message.invalid',
 ];
 $mock = static function (string $method, string $url, array $headers, ?string $json) use ($fixtures, &$sequence): array {
     $fixture = array_shift($sequence);
     $case = json_decode(file_get_contents("$fixtures/$fixture.json"), false, 512, JSON_THROW_ON_ERROR);
+    if ($case->request->method !== $method || $case->request->path !== parse_url($url, PHP_URL_PATH)) {
+        throw new RuntimeException("Unexpected API call for $fixture");
+    }
     $response = $case->responses[0];
     return [$response->status, isset($response->body) ? json_encode($response->body, JSON_THROW_ON_ERROR) : '', []];
 };
@@ -43,10 +46,27 @@ printf("Queued %s\n", $sent->sent ? 'yes' : ($sent->reason ?? 'no'));
 
 $recorded = $client->conversations->record(new RecordConversationIn(
     contact: $contact,
-    message: new RecordedMessageIn(body: 'Order arrived on time.'),
-    idempotency_key: 'order-42-record',
+    external_reference: 'order:93',
+    subject: 'Size',
+    internal_note: 'Customer submitted a size check in My Orders.',
+    message: new RecordedMessageIn(body: 'Size check'),
+    idempotency_key: 'order:93:size',
 ));
-$client->conversations->reply($recorded->conversation->id, new ConversationReplyIn(content: 'Checked tracking.', internal: true));
+$client->messages->send(new MessageIn(
+    conversation_id: (string) $recorded->conversation->number,
+    body: 'Warehouse confirmed the change.',
+    internal: true,
+));
+
+$article = $client->articles->upsert(new ArticleIn(
+    external_id: 'article-1',
+    title: 'Shipping',
+    content: 'Courier delivery',
+    language: 'en',
+    category: 'delivery',
+    published: true,
+));
+printf("Article languages %s\n", implode(', ', $article->available_languages));
 $page = $client->conversations->list(external_id: 'shop-42', limit: 10, offset: 0);
 printf("Contact %s, product %s, %d conversations on this page.\n", $saved->id, $product->sku, count($page->items));
 
@@ -66,4 +86,7 @@ try {
         throw $error;
     }
     printf("Invalid field %s.\n", $error->field ?? '(unspecified)');
+}
+if ($sequence !== []) {
+    throw new RuntimeException('Some example requests did not run.');
 }

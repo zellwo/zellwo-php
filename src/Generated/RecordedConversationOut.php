@@ -9,6 +9,7 @@ final readonly class RecordedConversationOut implements \JsonSerializable
     public ConversationOut $conversation;
     public bool $created;
     public string|null $message_id;
+    public string|null $note_id;
 
     private function __construct(private \stdClass $wire)
     {
@@ -24,6 +25,7 @@ final readonly class RecordedConversationOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing message_id.');
         }
         $this->message_id = $wire->message_id;
+        $this->note_id = ($wire->note_id ?? null);
     }
 
     /** @internal */

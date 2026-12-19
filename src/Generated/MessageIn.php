@@ -7,8 +7,8 @@ namespace Zellwo\Generated;
 final readonly class MessageIn implements \JsonSerializable
 {
     public function __construct(
-        public ContactRef $contact,
-        public string $body,
+        public ContactRef|null $contact = null,
+        public string $body = '',
         public array|Omitted $attachments = Omitted::Field,
         public string|null|Omitted $channel = Omitted::Field,
         public int|null|Omitted $department_id = Omitted::Field,
@@ -16,6 +16,8 @@ final readonly class MessageIn implements \JsonSerializable
         public string|null|Omitted $idempotency_key = Omitted::Field,
         public string|Omitted $match = Omitted::Field,
         public string|Omitted $subject = Omitted::Field,
+        public string|null|Omitted $conversation_id = Omitted::Field,
+        public bool|Omitted $internal = Omitted::Field,
     ) {
         if ($this->attachments !== Omitted::Field && !(is_array($this->attachments) && array_is_list($this->attachments) && count(array_filter($this->attachments, static fn (mixed $item): bool => !($item instanceof AttachmentIn))) === 0)) {
             throw new \InvalidArgumentException('Invalid attachments.');
@@ -40,7 +42,10 @@ final readonly class MessageIn implements \JsonSerializable
             'idempotency_key' => $this->idempotency_key,
             'match' => $this->match,
             'subject' => $this->subject,
+            'conversation_id' => $this->conversation_id,
+            'internal' => $this->internal,
         ], static fn (mixed $value): bool => $value !== Omitted::Field);
+        if ($this->contact === null) { unset($fields['contact']); }
         return (object) $fields;
     }
 }

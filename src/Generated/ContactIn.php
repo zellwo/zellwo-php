@@ -18,9 +18,19 @@ final readonly class ContactIn implements \JsonSerializable
         public string|null|Omitted $phone = Omitted::Field,
         public bool|Omitted $phone_verified = Omitted::Field,
         public array|\stdClass|null|Omitted $properties = Omitted::Field,
+        public array|null|Omitted $add_to_lists = Omitted::Field,
+        public ContactCompanyIn|null|Omitted $company = Omitted::Field,
+        public string|null|Omitted $crm_status = Omitted::Field,
+        public array|null|Omitted $remove_from_lists = Omitted::Field,
     ) {
         if ($this->properties !== Omitted::Field && !((($this->properties instanceof \stdClass || $this->properties === [] || (is_array($this->properties) && !array_is_list($this->properties)))) || (is_null($this->properties)))) {
             throw new \InvalidArgumentException('Invalid properties.');
+        }
+        if ($this->add_to_lists !== Omitted::Field && !((is_array($this->add_to_lists) && array_is_list($this->add_to_lists) && count(array_filter($this->add_to_lists, static fn (mixed $item): bool => !(is_string($item)))) === 0) || (is_null($this->add_to_lists)))) {
+            throw new \InvalidArgumentException('Invalid add_to_lists.');
+        }
+        if ($this->remove_from_lists !== Omitted::Field && !((is_array($this->remove_from_lists) && array_is_list($this->remove_from_lists) && count(array_filter($this->remove_from_lists, static fn (mixed $item): bool => !(is_string($item)))) === 0) || (is_null($this->remove_from_lists)))) {
+            throw new \InvalidArgumentException('Invalid remove_from_lists.');
         }
     }
 
@@ -38,6 +48,10 @@ final readonly class ContactIn implements \JsonSerializable
             'phone' => $this->phone,
             'phone_verified' => $this->phone_verified,
             'properties' => $this->properties,
+            'add_to_lists' => $this->add_to_lists,
+            'company' => $this->company,
+            'crm_status' => $this->crm_status,
+            'remove_from_lists' => $this->remove_from_lists,
         ], static fn (mixed $value): bool => $value !== Omitted::Field);
         if (isset($fields['properties'])) {
             $fields['properties'] = (object) $fields['properties'];

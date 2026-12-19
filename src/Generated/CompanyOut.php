@@ -8,6 +8,7 @@ final readonly class CompanyOut implements \JsonSerializable
 {
     public string $address;
     public string $company_code;
+    public array|null $contacts;
     public string $country;
     public string $created_at;
     public string $domain;
@@ -20,6 +21,7 @@ final readonly class CompanyOut implements \JsonSerializable
     public \stdClass $properties;
     /** @var list<string> */
     public array $tags;
+    public array|null $timeline;
     public string $vat_code;
     public string $website;
 
@@ -33,6 +35,7 @@ final readonly class CompanyOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing company_code.');
         }
         $this->company_code = $wire->company_code;
+        $this->contacts = ($wire->contacts ?? null) === null ? null : array_map(ContactSearchOut::fromWire(...), ($wire->contacts ?? null));
         if (!property_exists($wire, 'country')) {
             throw new \UnexpectedValueException('Missing country.');
         }
@@ -77,6 +80,7 @@ final readonly class CompanyOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing tags.');
         }
         $this->tags = $wire->tags;
+        $this->timeline = ($wire->timeline ?? null) === null ? null : array_map(ProfileTimelineOut::fromWire(...), ($wire->timeline ?? null));
         if (!property_exists($wire, 'vat_code')) {
             throw new \UnexpectedValueException('Missing vat_code.');
         }

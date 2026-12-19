@@ -6,6 +6,7 @@ namespace Zellwo\Generated;
 
 final readonly class ConversationDetailOut implements \JsonSerializable
 {
+    public string|null $assignee;
     public string|null $category;
     public ContactSummary|null $contact;
     public string $created_at;
@@ -14,6 +15,7 @@ final readonly class ConversationDetailOut implements \JsonSerializable
     /** @var list<MessageOut> */
     public array $messages;
     public int $number;
+    public int|null $priority;
     public string|null $solved_at;
     public string|null $status;
     public string|null $subject;
@@ -21,6 +23,7 @@ final readonly class ConversationDetailOut implements \JsonSerializable
 
     private function __construct(private \stdClass $wire)
     {
+        $this->assignee = ($wire->assignee ?? null);
         if (!property_exists($wire, 'category')) {
             throw new \UnexpectedValueException('Missing category.');
         }
@@ -49,6 +52,7 @@ final readonly class ConversationDetailOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing number.');
         }
         $this->number = $wire->number;
+        $this->priority = ($wire->priority ?? null);
         if (!property_exists($wire, 'solved_at')) {
             throw new \UnexpectedValueException('Missing solved_at.');
         }

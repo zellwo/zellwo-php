@@ -20,6 +20,11 @@ final readonly class ProductsResource
         return $this->client->request('GET', '/api/v1/products', ['sku' => $sku], null, [200], ProductOut::fromWire(...));
     }
 
+    public function search(string|null $q = null, string|null $category = null, string|null $availability = null, int|null $limit = null, int|null $offset = null): PagedProductSearchOut
+    {
+        return $this->client->request('GET', '/api/v1/products', ['q' => $q, 'category' => $category, 'availability' => $availability, 'limit' => $limit, 'offset' => $offset], null, [200], PagedProductSearchOut::fromWire(...));
+    }
+
     public function upsert(ProductUpsertIn $body): ProductOut
     {
         return $this->client->request('PUT', '/api/v1/products', [], $body, [200, 201], ProductOut::fromWire(...));
