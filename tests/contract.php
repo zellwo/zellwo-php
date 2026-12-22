@@ -206,6 +206,44 @@ try {
 } catch (ResponseException $error) {
     check($error->getCode() === 200, 'Malformed response status');
 }
+$calls = [];
+$reply = [204, '', []];
+$raw = new Client('acme', 'token', transport: static function (string $method, string $url, array $headers, ?string $json, int $timeout) use (&$calls, &$reply): array {
+    $calls[] = [$method, $url, $headers['Authorization'], $json, $timeout];
+    return $reply;
+}, sleep: static fn () => null);
+foreach ([[200, '{"id":1}', (object) ['id' => 1]], [202, '[{"id":1}]', [(object) ['id' => 1]]], [204, '', null], [200, '', null]] as [$status, $text, $expected]) {
+    $reply = [$status, $text, []];
+    $result = $raw->request('GET', '/api/v1/contacts', ['q' => 'a+b', 'tag' => ['x', 'y'], 'open' => true, 'skip' => null], timeout: 45);
+    check($result == $expected && gettype($result) === gettype($expected), "Request answer $status");
+    check(array_pop($calls) === ['GET', 'https://acme.zellwo.com/api/v1/contacts?q=a%2Bb&tag=x&tag=y&open=true', 'Bearer token', null, 45], 'Request URL, token and timeout');
+}
+foreach ([['POST', null, 1], ['GET', null, 3], ['GET', 0, 1]] as [$method, $budget, $attempts]) {
+    $calls = [];
+    $reply = [503, '{"detail":"Refused","field":"email"}', []];
+    try {
+        $raw->request($method, '/api/v1/contacts', body: ['id' => 1], retries: $budget);
+        throw new RuntimeException('Expected a refusal.');
+    } catch (ApiException $error) {
+        check([$error->status, $error->detail, $error->field] === [503, 'Refused', 'email'], 'Request refusal');
+        check(count($calls) === $attempts && $calls[0][3] === '{"id":1}', "Request $method attempts");
+    }
+}
+$calls = [];
+foreach (["https://other.example.com/api/x", "//other.example.com/api/x", "/other", "/api", "/api/../admin", "/api/v1/..", "/api/%2e%2E/admin", "/api/v1/.%2e%2fadmin", "/api/x%5c..%5cadmin", "/api/x\\..\\admin", "/api/x?a=1", "/api/x#a", "/api/x y", "/api/x%2", "/api/x\n"] as $path) {
+    try {
+        $raw->request('GET', $path);
+        throw new RuntimeException("Expected a refusal of $path");
+    } catch (InvalidArgumentException) {
+        check($calls === [], 'A refused path is never sent');
+    }
+}
+try {
+    $raw->request('HEAD', '/api/v1/contacts');
+    throw new RuntimeException('Expected a refusal of HEAD');
+} catch (InvalidArgumentException) {
+    check($calls === [], 'A refused method is never sent');
+}
 foreach (['http://unit.example', 'https://user@unit.example', 'https://unit.example/path', 'https://unit.example/?', 'https://unit.example/#'] as $origin) {
     try {
         new Client($origin, 'token');

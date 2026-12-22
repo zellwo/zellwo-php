@@ -15,31 +15,31 @@ final readonly class ConversationsResource
         if (!((in_array($status, ['New', 'Open', 'Pending', 'On-Hold', 'Solved', 'Closed', 'Spam'], true)) || (is_null($status)))) {
             throw new \InvalidArgumentException('Invalid status.');
         }
-        return $this->client->request('GET', '/api/v1/conversations', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'status' => $status, 'limit' => $limit, 'offset' => $offset, 'q' => $q, 'external_reference' => $external_reference], null, [200], PagedConversationOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/conversations', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'status' => $status, 'limit' => $limit, 'offset' => $offset, 'q' => $q, 'external_reference' => $external_reference], null, [200], PagedConversationOut::fromWire(...));
     }
 
     public function record(RecordConversationIn $body): RecordedConversationOut
     {
-        return $this->client->request('POST', '/api/v1/conversations', [], $body, [200], RecordedConversationOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/conversations', [], $body, [200], RecordedConversationOut::fromWire(...));
     }
 
     public function update(ConversationUpdateIn $body): ConversationOut
     {
-        return $this->client->request('PUT', '/api/v1/conversations', [], $body, [200], ConversationOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/conversations', [], $body, [200], ConversationOut::fromWire(...));
     }
 
     public function get(string $conversation_id): ConversationDetailOut
     {
-        return $this->client->request('GET', '/api/v1/conversations/' . rawurlencode($conversation_id), [], null, [200], ConversationDetailOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/conversations/' . rawurlencode($conversation_id), [], null, [200], ConversationDetailOut::fromWire(...));
     }
 
     public function reply(string $conversation_id, ConversationReplyIn $body): ConversationReplyOut
     {
-        return $this->client->request('POST', '/api/v1/conversations/' . rawurlencode($conversation_id) . '/messages', [], $body, [200], ConversationReplyOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/conversations/' . rawurlencode($conversation_id) . '/messages', [], $body, [200], ConversationReplyOut::fromWire(...));
     }
 
     public function setStatus(string $conversation_id, ConversationStatusIn $body): ConversationOut
     {
-        return $this->client->request('POST', '/api/v1/conversations/' . rawurlencode($conversation_id) . '/status', [], $body, [200], ConversationOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/conversations/' . rawurlencode($conversation_id) . '/status', [], $body, [200], ConversationOut::fromWire(...));
     }
 }

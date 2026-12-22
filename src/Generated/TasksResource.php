@@ -12,12 +12,12 @@ final readonly class TasksResource
 
     public function delete(string $id): void
     {
-        $this->client->request('DELETE', '/api/v1/tasks', ['id' => $id], null, [204]);
+        $this->client->send('DELETE', '/api/v1/tasks', ['id' => $id], null, [204]);
     }
 
     public function get(string $id): TaskOut
     {
-        return $this->client->request('GET', '/api/v1/tasks', ['id' => $id], null, [200], TaskOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/tasks', ['id' => $id], null, [200], TaskOut::fromWire(...));
     }
 
     public function list(string|null $external_id = null, string|null $email = null, string|null $phone = null, string|null $status = null, int|null $limit = null, int|null $offset = null): PagedTaskOut
@@ -25,11 +25,11 @@ final readonly class TasksResource
         if (!((in_array($status, ['open', 'in_progress', 'done', 'cancelled', 'failed'], true)) || (is_null($status)))) {
             throw new \InvalidArgumentException('Invalid status.');
         }
-        return $this->client->request('GET', '/api/v1/tasks', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'status' => $status, 'limit' => $limit, 'offset' => $offset], null, [200], PagedTaskOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/tasks', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'status' => $status, 'limit' => $limit, 'offset' => $offset], null, [200], PagedTaskOut::fromWire(...));
     }
 
     public function upsert(TaskIn $body): TaskOut
     {
-        return $this->client->request('PUT', '/api/v1/tasks', [], $body, [200, 201], TaskOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/tasks', [], $body, [200, 201], TaskOut::fromWire(...));
     }
 }

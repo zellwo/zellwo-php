@@ -12,21 +12,21 @@ final readonly class ArticlesResource
 
     public function delete(string $external_id): void
     {
-        $this->client->request('DELETE', '/api/v1/articles', ['external_id' => $external_id], null, [204]);
+        $this->client->send('DELETE', '/api/v1/articles', ['external_id' => $external_id], null, [204]);
     }
 
     public function get(string $external_id, string|null $language = null): ArticleOut
     {
-        return $this->client->request('GET', '/api/v1/articles', ['external_id' => $external_id, 'language' => $language], null, [200], ArticleOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/articles', ['external_id' => $external_id, 'language' => $language], null, [200], ArticleOut::fromWire(...));
     }
 
     public function search(string $q, string|null $language = null, int|null $limit = null, int|null $offset = null): PagedArticleSearchOut
     {
-        return $this->client->request('GET', '/api/v1/articles', ['q' => $q, 'language' => $language, 'limit' => $limit, 'offset' => $offset], null, [200], PagedArticleSearchOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/articles', ['q' => $q, 'language' => $language, 'limit' => $limit, 'offset' => $offset], null, [200], PagedArticleSearchOut::fromWire(...));
     }
 
     public function upsert(ArticleIn $body): ArticleOut
     {
-        return $this->client->request('PUT', '/api/v1/articles', [], $body, [200, 201], ArticleOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/articles', [], $body, [200, 201], ArticleOut::fromWire(...));
     }
 }

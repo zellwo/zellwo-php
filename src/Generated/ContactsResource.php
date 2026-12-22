@@ -12,31 +12,31 @@ final readonly class ContactsResource
 
     public function delete(string|null $external_id = null, string|null $email = null, string|null $phone = null): void
     {
-        $this->client->request('DELETE', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [204]);
+        $this->client->send('DELETE', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [204]);
     }
 
     public function get(string|null $external_id = null, string|null $email = null, string|null $phone = null, string|null $include = null): ContactOut
     {
-        return $this->client->request('GET', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'include' => $include], null, [200], ContactOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/contacts', ['external_id' => $external_id, 'email' => $email, 'phone' => $phone, 'include' => $include], null, [200], ContactOut::fromWire(...));
     }
 
     public function search(string|null $q = null, string|null $company = null, string|null $list = null, int|null $limit = null, int|null $offset = null): PagedContactSearchOut
     {
-        return $this->client->request('GET', '/api/v1/contacts', ['q' => $q, 'company' => $company, 'list' => $list, 'limit' => $limit, 'offset' => $offset], null, [200], PagedContactSearchOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/contacts', ['q' => $q, 'company' => $company, 'list' => $list, 'limit' => $limit, 'offset' => $offset], null, [200], PagedContactSearchOut::fromWire(...));
     }
 
     public function upsert(ContactIn $body): ContactOut
     {
-        return $this->client->request('PUT', '/api/v1/contacts', [], $body, [200, 201], ContactOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/contacts', [], $body, [200, 201], ContactOut::fromWire(...));
     }
 
     public function removeFromList(string $list_id, string|null $external_id = null, string|null $email = null, string|null $phone = null): ContactRemovedOut
     {
-        return $this->client->request('DELETE', '/api/v1/contacts/lists/' . rawurlencode($list_id), ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [200], ContactRemovedOut::fromWire(...));
+        return $this->client->send('DELETE', '/api/v1/contacts/lists/' . rawurlencode($list_id), ['external_id' => $external_id, 'email' => $email, 'phone' => $phone], null, [200], ContactRemovedOut::fromWire(...));
     }
 
     public function addToList(string $list_id, ListContactIn $body): ContactAddedOut
     {
-        return $this->client->request('POST', '/api/v1/contacts/lists/' . rawurlencode($list_id), [], $body, [200], ContactAddedOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/contacts/lists/' . rawurlencode($list_id), [], $body, [200], ContactAddedOut::fromWire(...));
     }
 }

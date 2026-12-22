@@ -15,6 +15,8 @@ use Zellwo\Generated\EventsResource;
 
 final class Client
 {
+    private const API_PATH = '~\A/api/(?:[A-Za-z0-9._\~!$&\'()*+,;=:@/-]|%[0-9A-Fa-f]{2})*\z~';
+    private const DOT_SEGMENT = '~(?:/|%2f|%5c)(?:\.|%2e){1,2}(?:/|%2f|%5c|\z)~i';
     public readonly ContactsResource $contacts;
     public readonly AudiencesResource $audiences;
     public readonly ArticlesResource $articles;
@@ -41,14 +43,14 @@ final class Client
         ?callable $transport = null,
         ?callable $sleep = null,
     ) {
-        if (!preg_match('/\A[\x21-\x7e]+\z/', $token) || $timeout < 1 || $retries < 0 || $retries > 2) {
+        if (!preg_match('/\A[\x21-\x7e]+\z/', $token) || !self::withinLimits($timeout, $retries)) {
             throw new ConfigurationException('Token, timeout, or retry configuration is invalid.');
         }
         $this->origin = self::resolveOrigin($workspace);
         $this->headers = [
             'Authorization' => 'Bearer ' . $token,
             'Accept' => 'application/json',
-            'User-Agent' => 'zellwo-php/0.2.0',
+            'User-Agent' => 'zellwo-php/0.3.0',
         ];
         $this->transport = $transport === null ? CurlTransport::send(...) : $transport(...);
         $this->sleep = $sleep === null ? usleep(...) : $sleep(...);
@@ -85,32 +87,71 @@ final class Client
         return 'https://' . $host . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
+    private static function withinLimits(int $timeout, int $retries): bool
+    {
+        return $timeout >= 1 && $retries >= 0 && $retries <= 2;
+    }
+
+    /**
+     * Call any API path the token may use and return its decoded JSON, with objects as stdClass, or null for an empty answer.
+     *
+     * Paths and answers are not covered by SDK versioning. $timeout and $retries replace the client's for this call.
+     *
+     * @param array<string, scalar|null|list<scalar|null>> $query A list repeats its field.
+     */
+    public function request(string $method, string $path, array $query = [], mixed $body = null, ?int $timeout = null, ?int $retries = null): mixed
+    {
+        // Keep the token on the workspace host: no origin, query, fragment or dot segment, also percent-encoded.
+        if (!preg_match(self::API_PATH, $path) || preg_match(self::DOT_SEGMENT, $path)) {
+            throw new \InvalidArgumentException('Expected a percent-encoded path under /api/ without a query, fragment or dot segments.');
+        }
+        $timeout ??= $this->timeout;
+        $retries ??= $this->retries;
+        if (!preg_match('/\A(?:GET|POST|PUT|PATCH|DELETE)\z/', $method) || !self::withinLimits($timeout, $retries)) {
+            throw new \InvalidArgumentException('Method, timeout, or retry count is invalid.');
+        }
+        [$status, $response] = $this->exchange($method, $path, self::encodeQuery($query), $body, $timeout, $retries);
+        if ($status < 200 || $status >= 300) {
+            throw self::refusal($status, $response);
+        }
+        if ($response === '') {
+            return null;
+        }
+        try {
+            return json_decode($response, false, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new ResponseException('Successful response was not valid JSON.', $status);
+        }
+    }
+
+    private static function encodeQuery(array $query): string
+    {
+        $pairs = [];
+        foreach ($query as $name => $value) {
+            foreach (is_array($value) ? $value : [$value] as $item) {
+                if ($item !== null) {
+                    $pairs[] = rawurlencode((string) $name) . '=' . rawurlencode(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
+                }
+            }
+        }
+        return implode('&', $pairs);
+    }
+
     /**
      * @internal
      * @template TResult of object
      * @param null|callable(\stdClass): TResult $hydrate
      * @return TResult|null
      */
-    public function request(string $method, string $path, array $query, mixed $body, array $success, ?callable $hydrate = null): ?object
+    public function send(string $method, string $path, array $query, mixed $body, array $success, ?callable $hydrate = null): ?object
     {
         $parameters = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
-        $url = $this->origin . $path . ($parameters === '' ? '' : '?' . $parameters);
-        $json = $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
-        $headers = $this->headers;
-        if ($json !== null) {
-            $headers['Content-Type'] = 'application/json';
-        }
-        [$status, $response] = $this->attempt($method, $url, $headers, $json);
+        [$status, $response] = $this->exchange($method, $path, $parameters, $body, $this->timeout, $this->retries);
         if (!in_array($status, $success, true)) {
             if ($status >= 200 && $status < 300) {
                 throw new ResponseException('Unexpected successful status.', $status);
             }
-            $error = json_decode($response);
-            throw new ApiException(
-                is_string($error->detail ?? null) ? $error->detail : "Request failed with HTTP $status.",
-                $status,
-                is_string($error->field ?? null) ? $error->field : null,
-            );
+            throw self::refusal($status, $response);
         }
         if ($status === 204) {
             return null;
@@ -122,34 +163,51 @@ final class Client
         }
     }
 
-    private function attempt(string $method, string $url, array $headers, ?string $json): array
+    private static function refusal(int $status, string $response): ApiException
     {
-        $budget = $method === 'GET' ? $this->retries : 0;
+        $error = json_decode($response);
+        return new ApiException(
+            is_string($error->detail ?? null) ? $error->detail : "Request failed with HTTP $status.",
+            $status,
+            is_string($error->field ?? null) ? $error->field : null,
+        );
+    }
+
+    /** @return array{int, string} */
+    private function exchange(string $method, string $path, string $parameters, mixed $body, int $timeout, int $retries): array
+    {
+        $url = $this->origin . $path . ($parameters === '' ? '' : '?' . $parameters);
+        $json = $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
+        $headers = $this->headers;
+        if ($json !== null) {
+            $headers['Content-Type'] = 'application/json';
+        }
+        $budget = $method === 'GET' ? $retries : 0;
         for ($attempt = 0; ; $attempt++) {
             try {
-                [$status, $body, $responseHeaders] = ($this->transport)($method, $url, $headers, $json, $this->timeout);
+                [$status, $body, $responseHeaders] = ($this->transport)($method, $url, $headers, $json, $timeout);
             } catch (TransportException $error) {
                 if ($attempt >= $budget) {
                     throw $error;
                 }
-                $this->backoff($attempt, null);
+                $this->backoff($attempt, null, $timeout);
                 continue;
             }
             if ($attempt >= $budget || !in_array($status, [429, 500, 502, 503, 504], true)) {
                 return [$status, $body];
             }
-            if (!$this->backoff($attempt, array_change_key_case($responseHeaders)['retry-after'] ?? null)) {
+            if (!$this->backoff($attempt, array_change_key_case($responseHeaders)['retry-after'] ?? null, $timeout)) {
                 return [$status, $body];
             }
         }
     }
 
-    private function backoff(int $attempt, ?string $retryAfter): bool
+    private function backoff(int $attempt, ?string $retryAfter, int $timeout): bool
     {
         $delay = random_int(100_000, 200_000) * (2 ** $attempt);
         if ($retryAfter !== null) {
             $seconds = preg_match('/\A[0-9]+\z/', $retryAfter) ? (int) $retryAfter : max(0, strtotime($retryAfter) - time());
-            if ($seconds >= $this->timeout) {
+            if ($seconds >= $timeout) {
                 return false;
             }
             $delay = max($delay, $seconds * 1_000_000);

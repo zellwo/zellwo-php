@@ -12,21 +12,21 @@ final readonly class CompaniesResource
 
     public function delete(string|null $external_id = null, string|null $domain = null): void
     {
-        $this->client->request('DELETE', '/api/v1/companies', ['external_id' => $external_id, 'domain' => $domain], null, [204]);
+        $this->client->send('DELETE', '/api/v1/companies', ['external_id' => $external_id, 'domain' => $domain], null, [204]);
     }
 
     public function get(string|null $external_id = null, string|null $domain = null, string|null $include = null): CompanyOut
     {
-        return $this->client->request('GET', '/api/v1/companies', ['external_id' => $external_id, 'domain' => $domain, 'include' => $include], null, [200], CompanyOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/companies', ['external_id' => $external_id, 'domain' => $domain, 'include' => $include], null, [200], CompanyOut::fromWire(...));
     }
 
     public function search(string $q, int|null $limit = null, int|null $offset = null): PagedCompanySearchOut
     {
-        return $this->client->request('GET', '/api/v1/companies', ['q' => $q, 'limit' => $limit, 'offset' => $offset], null, [200], PagedCompanySearchOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/companies', ['q' => $q, 'limit' => $limit, 'offset' => $offset], null, [200], PagedCompanySearchOut::fromWire(...));
     }
 
     public function upsert(CompanyIn $body): CompanyOut
     {
-        return $this->client->request('PUT', '/api/v1/companies', [], $body, [200, 201], CompanyOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/companies', [], $body, [200, 201], CompanyOut::fromWire(...));
     }
 }

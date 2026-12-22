@@ -12,6 +12,6 @@ final readonly class MessagesResource
 
     public function send(MessageIn $body): MessageSentOut
     {
-        return $this->client->request('POST', '/api/v1/messages', [], $body, [200, 201], MessageSentOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/messages', [], $body, [200, 201], MessageSentOut::fromWire(...));
     }
 }

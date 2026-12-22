@@ -10,6 +10,7 @@ final readonly class EventOut implements \JsonSerializable
     public string $event_type;
     public string $id;
     public \stdClass $properties;
+    public string|null $refunded;
 
     private function __construct(private \stdClass $wire)
     {
@@ -29,6 +30,7 @@ final readonly class EventOut implements \JsonSerializable
             throw new \UnexpectedValueException('Missing properties.');
         }
         $this->properties = $wire->properties;
+        $this->refunded = ($wire->refunded ?? null);
     }
 
     /** @internal */

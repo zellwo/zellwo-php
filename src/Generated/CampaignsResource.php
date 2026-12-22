@@ -12,7 +12,7 @@ final readonly class CampaignsResource
 
     public function get(string $name): CampaignDetailOut
     {
-        return $this->client->request('GET', '/api/v1/campaigns', ['name' => $name], null, [200], CampaignDetailOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/campaigns', ['name' => $name], null, [200], CampaignDetailOut::fromWire(...));
     }
 
     public function list(string|null $status = null, int|null $limit = null, int|null $offset = null): PagedCampaignOut
@@ -20,16 +20,16 @@ final readonly class CampaignsResource
         if (!((in_array($status, ['draft', 'scheduled', 'sending', 'paused', 'stopped', 'archived', 'completed'], true)) || (is_null($status)))) {
             throw new \InvalidArgumentException('Invalid status.');
         }
-        return $this->client->request('GET', '/api/v1/campaigns', ['status' => $status, 'limit' => $limit, 'offset' => $offset], null, [200], PagedCampaignOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/campaigns', ['status' => $status, 'limit' => $limit, 'offset' => $offset], null, [200], PagedCampaignOut::fromWire(...));
     }
 
     public function send(NewsletterSendIn $body): CampaignDetailOut
     {
-        return $this->client->request('POST', '/api/v1/campaigns', [], $body, [200], CampaignDetailOut::fromWire(...));
+        return $this->client->send('POST', '/api/v1/campaigns', [], $body, [200], CampaignDetailOut::fromWire(...));
     }
 
     public function upsert(NewsletterIn $body): CampaignDetailOut
     {
-        return $this->client->request('PUT', '/api/v1/campaigns', [], $body, [200, 201], CampaignDetailOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/campaigns', [], $body, [200, 201], CampaignDetailOut::fromWire(...));
     }
 }

@@ -12,12 +12,12 @@ final readonly class AudiencesResource
 
     public function delete(string $name): void
     {
-        $this->client->request('DELETE', '/api/v1/audiences', ['name' => $name], null, [204]);
+        $this->client->send('DELETE', '/api/v1/audiences', ['name' => $name], null, [204]);
     }
 
     public function get(string $name): AudienceOut
     {
-        return $this->client->request('GET', '/api/v1/audiences', ['name' => $name], null, [200], AudienceOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/audiences', ['name' => $name], null, [200], AudienceOut::fromWire(...));
     }
 
     public function list(string|null $type = null, int|null $limit = null, int|null $offset = null): PagedAudienceOut
@@ -25,11 +25,11 @@ final readonly class AudiencesResource
         if (!((in_array($type, ['list', 'segment'], true)) || (is_null($type)))) {
             throw new \InvalidArgumentException('Invalid type.');
         }
-        return $this->client->request('GET', '/api/v1/audiences', ['type' => $type, 'limit' => $limit, 'offset' => $offset], null, [200], PagedAudienceOut::fromWire(...));
+        return $this->client->send('GET', '/api/v1/audiences', ['type' => $type, 'limit' => $limit, 'offset' => $offset], null, [200], PagedAudienceOut::fromWire(...));
     }
 
     public function upsert(AudienceIn $body): AudienceOut
     {
-        return $this->client->request('PUT', '/api/v1/audiences', [], $body, [200, 201], AudienceOut::fromWire(...));
+        return $this->client->send('PUT', '/api/v1/audiences', [], $body, [200, 201], AudienceOut::fromWire(...));
     }
 }
